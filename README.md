@@ -118,35 +118,21 @@ Je nachdem ob ein Hersteller nun ein Icon für `Kranarm senken`, nur eines für 
 > Dieses Beispiel ist konstruiert und dient nur zur Veranschaulichung.
 
 ## Erweiterungsvorschlag RCN-218
-Beim RailCommunity Meeting am 14.10.2026 wurde festgestellt, dass die Datenräume 2 ShortGUI und 4 Icon Zuordnung von der [Tams Elektronik GmbH](https://tams-online.de/) **bereits genutzt** werden. Eine Ausnahme stellt die Nummer des Fahrzeugbildes dar, die bisher nicht verwendet wird. Wir schlagen daher folgende Erweiterungen an diesen Datenräumen vor die **rückwärtskompatibel** sind.
+Beim RailCommunity Meeting am 14.10.2026 wurde festgestellt, dass die Datenräume 2 ShortGUI und 4 Icon Zuordnung von der [Tams Elektronik GmbH](https://tams-online.de) **bereits genutzt** werden. Eine Ausnahme stellt die Nummer des Fahrzeugbildes dar, die bisher nicht verwendet wird. Wir schlagen daher folgende Erweiterungen an diesen Datenräumen vor die **rückwärtskompatibel** sind.
 
 ### Datenraum 2 ShortGUI
-| Byte      | Bedeutung                                                                                                                                                                                           |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0-7       | Benutzerdefinierter Name des Decoders, utf8 kodiert. Wenn weniger als 8 Byte verwendet werden, ist der Rest mit 0 aufzufüllen.                                                                      |
-| **8**     | Baureihe (MSB) entsprechend [TN-218](https://normen.railcommunity.de/TN-218.pdf)                                                                                                                    |
-| **9**     | Baureihe (LSB) entsprechend [TN-218](https://normen.railcommunity.de/TN-218.pdf)                                                                                                                    |
-| 10        | Bits 7...6 [Funktionsauskunft](#funktionsauskunft) F0<br>Bit 5 reserviert<br>Bit 4 Daten unvollständig (z.B. weil noch Daten aus einem SUSI-Modul fehlen)<br>Bits 3...0 vereinfachtes Prinzipsymbol |
-| 11...27   | [Funktionsauskunft](#funktionsauskunft) F1...Fx je zwei Bit pro Funktion, diese geben Auskunft, ob die Funktion benutzbar ist und ob diese schaltend oder tastend verwendet wird.                   |
-| **28**    | Lackierung entsprechend [TN-218](https://normen.railcommunity.de/TN-218.pdf)                                                                                                                        |
-| **29...** | [Steuerungsauskunft](#steuerungsauskunft)                                                                                                                                                           |
+| Byte      | Bedeutung                                                                       |
+| --------- | ------------------------------------------------------------------------------- |
+| 0...27    | Wie gehabt, siehe [RCN-218 Datenraum 2 ShortGUI](#rcn-218-datenraum-2-shortgui) |
+| **28...** | [Steuerungsauskunft](#steuerungsauskunft)                                       |
 
-Die Nummer des Fahrzeugbildes wird durch die Baureihe ersetzt. Zusätzlich wird das 28.Byte für die Lackierung vorgesehen. Das komplette Fahrzeugbild ergibt sich somit aus:
-| Wert                | Bedeutung                      |
-| ------------------- | ------------------------------ |
-| 4 Bit Prinzipsymbol | Grundbauarten (Antrieb+Aufbau) |
-| 16 Bit Baureihe     | Baureihen pro Grundbauart      |
-| 8 Bit Lackierung    | Lackierungen pro Baureihe      |
-
-Dies erlaubt es einer Zentrale die korrekte Baureihe anzuzeigen, auch wenn für die exakte Lackierung kein Fahrzeugbild zur Verfügung steht. Als unterste Rückfallebene bleibt wie gehabt das Prinzipsymbol.
-
-Im Anschluss an die Lackierung folgt die sogenannte [Steuerungsauskunft](#steuerungsauskunft). Sie stellt eine Erweiterung der [Funktionsauskunft](#funktionsauskunft) dar, die sowohl **Analogfunktionen** als auch **Binärzustände** darstellen kann. Die Steuerungsauskunft ist **optional** und kann auch in Kombination mit der Funktionsauskunft verwendet werden. So bietet es sich an einfache Funktionen in der Funktionsauskunft abzulegen, wohingegen komplexere Funktionen (z.b. mit Zeit Parameter) in der Steuerungsauskunft gespeichert werden.
+Die Bytes 0...27 bleiben erhalten. Es folgt ab Byte 28 die sogenannte [Steuerungsauskunft](#steuerungsauskunft). Sie stellt eine Erweiterung der [Funktionsauskunft](#funktionsauskunft) dar, die sowohl **Analogfunktionen** als auch **Binärzustände** darstellen kann. Die Steuerungsauskunft ist **optional** und kann auch in Kombination mit der Funktionsauskunft verwendet werden. So bietet es sich an einfache Funktionen in der Funktionsauskunft abzulegen, wohingegen komplexere Funktionen (z.b. mit Zeit Parameter) in der Steuerungsauskunft gespeichert werden.
 
 #### Steuerungsauskunft
 Jede Steuerungsauskunft besteht aus 2 oder mehr Bytes und ist folgendermaßen codiert:
 | Byte | Bedeutung   | für Funktionsnummer                       | für Analogfunktion | für Binärzustand                          |
 | ---- | ----------- | ----------------------------------------- | ------------------ | ----------------------------------------- |
-| 0    | Typ & Länge | 0-68 Funktionsnummer                      | ==128              | ==129                                     |
+| 0    | Typ & Länge | 0-68 Funktionsnummer                      | ==170              | ==171                                     |
 | 1    |             | [Funktionsverhalten](#funktionsverhalten) | Analogkanal        | Binärzustandsadresse LSB                  |
 | 2    |             |                                           | Minimalwert        | Binärzustandsadresse MSB                  |
 | 3    |             |                                           | Maximalwert        | [Funktionsverhalten](#funktionsverhalten) |
@@ -158,12 +144,12 @@ Funktionen und Binärzustände geben ihr [Funktionsverhalten](#funktionsverhalte
 > Die Einteilung ist folgendermaßen codiert:
 > | Bereich | Gesamtlänge der Steuerungsauskunft |
 > | ------- | ---------------------------------- |
-> | 0-95    | 2 Bytes                            |
-> | 96-127  | 3 Bytes                            |
-> | 128-159 | 4 Bytes                            |
-> | 160-191 | 5 Bytes                            |
-> | 192-223 | 6 Bytes                            |
-> | 224-255 | 7 Bytes                            |
+> | 0-71    | 2 Bytes                            |
+> | 72-143  | 3 Bytes                            |
+> | 144-171 | 4 Bytes                            |
+> | 172-199 | 5 Bytes                            |
+> | 200-227 | 6 Bytes                            |
+> | 228-255 | 7 Bytes                            |
 
 #### Funktionsverhalten
 Das Funktionsverhalten ist folgendermaßen codiert DDDD-VVVV:
@@ -218,7 +204,7 @@ Um Analogfunktionen und Binärzuständen auch Icons zuordnen zu können wird das
 Jede Funktionsnummer besteht aus 1 oder mehr Bytes und ist folgendermaßen codiert:
 | Byte | Bedeutung   | für Funktionsnummer  | für Tacho | für Analogfunktion | für Binärzustand         |
 | ---- | ----------- | -------------------- | --------- | ------------------ | ------------------------ |
-| 0    | Typ & Länge | 0-68 Funktionsnummer | ==95      | ==96               | ==128                    |
+| 0    | Typ & Länge | 0-68 Funktionsnummer | ==71      | ==143              | ==171                    |
 | 1    |             |                      |           | Analogkanal        | Binärzustandsadresse LSB |
 | 2    |             |                      |           |                    | Binärzustandsadresse MSB |
 
@@ -227,12 +213,12 @@ Jede Funktionsnummer besteht aus 1 oder mehr Bytes und ist folgendermaßen codie
 > Die Einteilung ist folgendermaßen codiert:
 > | Bereich | Gesamtlänge der Funktionsnummer |
 > | ------- | ------------------------------- |
-> | 0-95    | 1 Byte                          |
-> | 96-127  | 2 Bytes                         |
-> | 128-159 | 3 Bytes                         |
-> | 160-191 | 4 Bytes                         |
-> | 192-223 | 5 Bytes                         |
-> | 224-255 | 6 Bytes                         |
+> | 0-71    | 1 Byte                          |
+> | 72-143  | 2 Bytes                         |
+> | 144-171 | 3 Bytes                         |
+> | 172-199 | 4 Bytes                         |
+> | 200-227 | 5 Bytes                         |
+> | 228-255 | 6 Bytes                         |
 
 ### Datenraum 7 Fahrzeugspezifischer Datenraum
 | Maximale Anzahl Bytes | Bedeutung                                   |
