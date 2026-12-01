@@ -228,11 +228,7 @@ Jede Funktionsnummer besteht aus 1 oder mehr Bytes und ist folgendermaßen codie
 | 92                    | URL für ein Fahrzeugbild                    |
 | **8**                 | Höchstgeschwindigkeit inkl. Einheit         |
 
-Der Datenraum 7 vermisst noch etliche Meta Daten zum Fahrzeug. Wir vermissen in erster Linie die Höchstgeschwindigkeit. Um die NMRA miteinzubeziehen könnte man in Erwägung ziehen die Einheit mit anzugeben.
+Der Datenraum 7 vermisst noch etliche Meta Daten zum Fahrzeug. Wir benötigen in erster Linie die Höchstgeschwindigkeit. Um die NMRA miteinzubeziehen könnte man in Erwägung ziehen die Einheit mit anzugeben.
 
 ## Änderungsvorschlag TN-218
-### Nummern der Fahrzeugbilder
-:construction: Wir bitten um Verständnis dass wir diesbezüglich erst Vorschläge machen können wenn es bei der RCN-218 zu einer Einigung kam.
-
-### ~~Nummern der Funktions-Icons~~
-Die Codierung der Funktions-Icons wird bereits genutzt und kann somit nicht mehr geändert werden.
+Zur Verwaltung der Nummern der Fahrzeugbilder und Icons Bedarf es einer Online-Datenbank. ZIMO wird zur Erprobung eine passende Weboberfläche zur Verfügung stellen.
